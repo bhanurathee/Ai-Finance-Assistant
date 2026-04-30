@@ -1,0 +1,16 @@
+# Environment Variables (Secrets)
+.env
+
+# Virtual Environment
+backend/venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# Uploads / Data
+backend/uploads/
+backend/flask_session/
+
+# OS Files
+.DS_Store

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Financial Behavior & Decision Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay glass-panel" style="display: none;">
+        <div class="login-box">
+            <span class="logo-icon">AI</span>
+            <h2>FinAssist Login</h2>
+            <p>Please log in securely with IBM App ID to access your financial data.</p>
+            <button id="loginBtn" class="btn-primary" onclick="window.location.href='/api/login'">Log In</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <span class="logo-icon">AI</span>
+                <h2>FinAssist</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-page="dashboard">Dashboard</li>
+                <li data-page="analytics">Analytics</li>
+                <li data-page="advisor">Purchase Advisor</li>
+                <li data-page="goals">Goals Tracking</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="topbar">
+                <h1>Welcome Back</h1>
+                <div class="topbar-actions" style="display: flex; align-items: center; gap: 1rem;">
+                    <select id="currencySelector" style="background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); color: white; padding: 0.5rem; border-radius: 8px; font-family: 'Inter'; outline: none;">
+                        <option value="US">America (USD)</option>
+                        <option value="EU">Europe (EUR)</option>
+                        <option value="IN">India (INR)</option>
+                    </select>
+                    <div class="user-profile">
+                        <img id="userAvatar" src="https://ui-avatars.com/api/?name=Bhanu&background=0D8ABC&color=fff" alt="User Profile" style="cursor: pointer;" title="Your Profile">
+                    </div>
+                    <button id="logoutBtn" onclick="window.location.href='/api/logout'" class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem; display: none;">Logout</button>
+                </div>
+            </header>
+
+            <!-- File Upload Section -->
+            <section class="upload-section glass-panel" style="display: flex; gap: 2rem;">
+                <div class="upload-container" style="flex: 1;">
+                    <h3>Upload Transaction Data</h3>
+                    <p>Select a CSV file containing your recent transactions (Date, Description, Amount).</p>
+                    <form id="uploadForm">
+                        <label class="custom-file-upload">
+                            <input type="file" id="csvFile" accept=".csv" required>
+                            Choose File
+                        </label>
+                        <span id="fileName">No file chosen</span>
+                        <button type="submit" class="btn-primary" id="uploadBtn">Analyze Behavior</button>
+                    </form>
+                    <div id="uploadStatus" class="status-message"></div>
+                </div>
+                
+                <div class="upload-container" style="flex: 1; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 2rem;">
+                    <h3>Scan Receipt (OCR)</h3>
+                    <p>Upload a photo of a receipt or invoice to extract the transaction using AI OCR.</p>
+                    <form id="scanForm">
+                        <label class="custom-file-upload">
+                            <input type="file" id="receiptFile" accept=".jpg,.jpeg,.png" required>
+                            Choose Image
+                        </label>
+                        <span id="scanFileName">No file chosen</span>
+                        <button type="submit" class="btn-primary" id="scanBtn">Scan with AI</button>
+                    </form>
+                    <div id="scanStatus" class="status-message"></div>
+                </div>
+            </section>
+
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page-view active-view">
+                <div class="kpi-grid">
+                    <div class="kpi-card glass-panel">
+                        <h4>Total Spending</h4>
+                        <h2 id="totalSpending">$0.00</h2>
+                    </div>
+                    <div class="kpi-card glass-panel">
+                        <h4>Monthly Income</h4>
+                        <h2 id="totalIncome">$0.00</h2>
+                    </div>
+                    <div class="kpi-card glass-panel">
+                        <h4>Savings Estimate</h4>
+                        <h2 id="savingsEstimate">$0.00</h2>
+                    </div>
+                    <div class="kpi-card health-card glass-panel">
+                        <h4>Financial Health Score</h4>
+                        <div class="score-container">
+                            <h2 id="healthScore">--</h2>
+                            <span class="badge" id="healthLabel">N/A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="chart-container glass-panel">
+                        <h3>Spending by Category</h3>
+                        <div class="canvas-wrapper">
+                            <canvas id="categoryPieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="insights-container glass-panel">
+                        <h3>AI Behavior Analysis & Insights</h3>
+                        <ul id="insightsList" class="insights-list">
+                            <li class="empty-state">Upload data to see insights</li>
+                        </ul>
+                        
+                        <h3 class="mt-4">Predictions</h3>
+                        <div class="predictions-box">
+                            <p><strong>Predicted EOM Spending:</strong> <span id="predictedSpending">--</span></p>
+                            <p><strong>Savings Trend:</strong> <span id="savingsTrend">--</span></p>
+                            <ul id="warningsList" class="warnings-list mt-2"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Page -->
+            <section id="analytics" class="page-view">
+                <div class="chart-full glass-panel mb-4">
+                    <h3>Monthly Spending Trend</h3>
+                    <div class="canvas-wrapper line-canvas-wrapper">
+                        <canvas id="monthlyLineChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-full glass-panel">
+                    <h3>Daily/Weekly Spending</h3>
+                    <div class="canvas-wrapper line-canvas-wrapper">
+                        <canvas id="dailyBarChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Purchase Advisor Page -->
+            <section id="advisor" class="page-view">
+                <div class="advisor-container glass-panel">
+                    <h3>Purchase Decision Advisor</h3>
+                    <p>Enter the price of an item you wish to buy, and the AI will evaluate your affordability.</p>
+                    <form id="advisorForm">
+                        <div class="input-group">
+                            <label>Item Price (<span class="currency-label">$</span>)</label>
+                            <input type="number" step="0.01" id="itemPrice" required placeholder="High value purchase amount">
+                        </div>
+                        <button type="submit" class="btn-primary">Evaluate</button>
+                    </form>
+                    <div id="advisorResult" class="advisor-result" style="display: none;">
+                        <h4 id="advisorRecommend"></h4>
+                        <p id="advisorReason"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Financial Goals Page -->
+            <section id="goals" class="page-view">
+                <div class="advisor-container glass-panel">
+                    <h3>Financial Goal Tracking</h3>
+                    <p>Set a target amount and timeframe, and the AI will analyze if you're on track to hit it based on your current savings rate.</p>
+                    <form id="goalsForm">
+                        <div class="input-group">
+                            <label>Goal Name (Optional)</label>
+                            <input type="text" id="goalName" placeholder="e.g. New Car, Vacation">
+                        </div>
+                        <div class="input-group">
+                            <label>Target Amount (<span class="currency-label">$</span>)</label>
+                            <input type="number" step="0.01" id="goalAmount" required placeholder="Total amount needed">
+                        </div>
+                        <div class="input-group">
+                            <label>Timeframe (Months)</label>
+                            <input type="number" step="1" id="targetMonths" required placeholder="Number of months to save">
+                        </div>
+                        <button type="submit" class="btn-primary">Evaluate Goal</button>
+                    </form>
+                    <div id="goalsResult" class="advisor-result" style="display: none;">
+                        <h4 id="goalsStatus"></h4>
+                        <p id="goalsReason"></p>
+                    </div>
+
+                    <h3 class="mt-4">Your Saved Goals</h3>
+                    <ul id="savedGoalsList" class="insights-list mt-2">
+                        <li class="empty-state">No saved goals yet.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>

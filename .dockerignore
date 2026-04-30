@@ -1,0 +1,8 @@
+.env
+backend/venv/
+backend/__pycache__/
+backend/flask_session/
+backend/uploads/
+.git/
+.DS_Store
+*.pyc
