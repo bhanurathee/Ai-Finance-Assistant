@@ -13,17 +13,16 @@ from core.auth import auth_bp, init_oauth, login_required
 from core.db import init_db, save_document, get_all_documents
 from core.ocr_service import scan_receipt
 from werkzeug.utils import secure_filename
-from flask_session import Session
 from flask import session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Initialize Flask and point it to the frontend directory for static files
 frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend')
 app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 CORS(app)
 
-app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'default_secret')
-app.config['SESSION_TYPE'] = 'filesystem'
-Session(app)
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'super-secret-key-for-auth')
 
 app.register_blueprint(advisor_bp)
 app.register_blueprint(goals_bp)
