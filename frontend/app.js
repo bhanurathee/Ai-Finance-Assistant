@@ -1,6 +1,6 @@
 // Global State
 let appData = null;
-const API_BASE = 'http://127.0.0.1:5000/api';
+const API_BASE = '/api';
 
 // Currency State
 const currencyConfig = {
@@ -31,7 +31,7 @@ const uploadBtn = document.getElementById('uploadBtn');
 window.addEventListener('DOMContentLoaded', async () => {
     // Check Auth
     try {
-        const userRes = await fetch(`${API_BASE}/user`);
+        const userRes = await fetch(`${API_BASE}/user`, { credentials: 'same-origin' });
         if (!userRes.ok) {
             document.getElementById('loginOverlay').style.display = 'flex';
             return; // Stop execution, wait for login

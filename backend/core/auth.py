@@ -54,13 +54,25 @@ def auth_callback():
         
     token = oauth.appid.authorize_access_token()
     userinfo = token.get('userinfo')
+    
+    if not userinfo:
+        # Fallback to fetching it directly if not in token
+        try:
+            userinfo = oauth.appid.userinfo()
+        except Exception as e:
+            print("Error fetching userinfo:", e)
+            
     if userinfo:
         # Only store essential fields to avoid exceeding the 4KB cookie limit
         session['user'] = {
-            'sub': userinfo.get('sub'),
-            'name': userinfo.get('name'),
-            'email': userinfo.get('email')
+            'sub': userinfo.get('sub', 'unknown'),
+            'name': userinfo.get('name', 'User'),
+            'email': userinfo.get('email', '')
         }
+    else:
+        print("Failed to get userinfo from App ID. Token keys:", token.keys())
+        session['user'] = {'sub': 'fallback', 'name': 'Fallback User'}
+        
     return redirect('/')
 
 @auth_bp.route('/api/logout')
@@ -72,5 +84,13 @@ def logout():
 def get_user():
     user = session.get('user')
     if user:
-        return jsonify(user)
-    return jsonify({"error": "Not authenticated"}), 401
+        response = jsonify(user)
+    else:
+        response = jsonify({"error": "Not authenticated"})
+        response.status_code = 401
+        
+    # Prevent browser caching
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
+    return response
