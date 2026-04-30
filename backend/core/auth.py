@@ -55,7 +55,12 @@ def auth_callback():
     token = oauth.appid.authorize_access_token()
     userinfo = token.get('userinfo')
     if userinfo:
-        session['user'] = userinfo
+        # Only store essential fields to avoid exceeding the 4KB cookie limit
+        session['user'] = {
+            'sub': userinfo.get('sub'),
+            'name': userinfo.get('name'),
+            'email': userinfo.get('email')
+        }
     return redirect('/')
 
 @auth_bp.route('/api/logout')
